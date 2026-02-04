@@ -52,7 +52,7 @@ async function expandXMD(
     let dstPrime = dst
     if (dst.length > 255) {
         const te = new TextEncoder()
-        const input = joinAll([te.encode('H2C-OVERSIZE-DST-'), dst])
+        const input = new Uint8Array(joinAll([te.encode('H2C-OVERSIZE-DST-'), dst]))
         dstPrime = new Uint8Array(await crypto.subtle.digest(hash, input))
     }
     dstPrime = joinAll([dstPrime, new Uint8Array([dstPrime.length])])
@@ -61,14 +61,14 @@ async function expandXMD(
     const libStr = new Uint8Array(2)
     libStr[0] = (numBytes >> 8) & 0xff
     libStr[1] = numBytes & 0xff
-    const b0Input = joinAll([zPad, msg, libStr, new Uint8Array([0]), dstPrime])
+    const b0Input = new Uint8Array(joinAll([zPad, msg, libStr, new Uint8Array([0]), dstPrime]))
     const b0 = new Uint8Array(await crypto.subtle.digest(hash, b0Input))
-    const b1Input = joinAll([b0, new Uint8Array([1]), dstPrime])
+    const b1Input = new Uint8Array(joinAll([b0, new Uint8Array([1]), dstPrime]))
     let bi = new Uint8Array(await crypto.subtle.digest(hash, b1Input))
     let pseudo = joinAll([bi])
 
     for (let i = 2; i <= ell; i++) {
-        const biInput = joinAll([xor(bi, b0), new Uint8Array([i]), dstPrime])
+        const biInput = new Uint8Array(joinAll([xor(bi, b0), new Uint8Array([i]), dstPrime]))
         bi = new Uint8Array(await crypto.subtle.digest(hash, biInput))
         pseudo = joinAll([pseudo, bi])
     }

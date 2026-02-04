@@ -42,7 +42,7 @@ export class ClientImpl extends OprfBaseImpl implements Client {
             return wrapped.finalize(
                 this.mapFinalizationData(finData),
                 this.codec.decodeEvaluation({ mode: this.mode, ...evaluation }),
-                ...info
+                Uint8Array.from(info)
             )
         }
         this.spyHandle = { blinds: wrapped }

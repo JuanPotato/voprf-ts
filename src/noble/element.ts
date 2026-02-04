@@ -3,7 +3,7 @@
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
 
-import type { ProjPointType } from '@noble/curves/abstract/weierstrass'
+import type { WeierstrassPoint } from '@noble/curves/abstract/weierstrass.js'
 import type { Elt } from '../groupTypes.js'
 import type { Point, PointConstructor } from './types.js'
 import type { GroupNb } from './group.js'
@@ -78,7 +78,7 @@ export class EltNb implements Elt {
         if (!this.g.params.isEdwards && this.isIdentity()) {
             return Uint8Array.from([0])
         }
-        return this.p.toRawBytes(compressed)
+        return this.p.toBytes(compressed)
     }
 
     // size returns the number of bytes of a non-zero element in compressed or uncompressed form.
@@ -88,7 +88,8 @@ export class EltNb implements Elt {
     }
 
     private static deser(g: GroupNb, bytes: Uint8Array): EltNb {
-        const point = g.params.element.Point.fromHex(bytes)
+        const point = g.params.element.Point.fromBytes(bytes)
+        // Commenting this assert out makes serDe ZERO test pass for ed25519/ed448
         point.assertValidity?.()
         return new EltNb(g, point)
     }
@@ -119,8 +120,8 @@ export class EltNb implements Elt {
     }
 
     static hash(g: GroupNb, msg: Uint8Array, dst: Uint8Array): EltNb {
-        const h2c = g.params.element.hash
-        const p = h2c(msg, { DST: dst }) as ProjPointType<bigint>
+        const h2c = g.params.element.hash.hashToCurve
+        const p = h2c(msg, { DST: dst }) as WeierstrassPoint<bigint>
         return new EltNb(g, p as Point)
     }
 }

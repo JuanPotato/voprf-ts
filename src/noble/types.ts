@@ -3,21 +3,20 @@
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
 
-import type { Field } from '@noble/curves/abstract/modular'
-import type { CHash } from '@noble/hashes/utils'
-import type * as p256 from '@noble/curves/p256'
-import type * as ed25519 from '@noble/curves/ed25519'
-import type * as ed448 from '@noble/curves/ed448'
-import type { Hex } from '@noble/curves/abstract/utils'
+import type { Field } from '@noble/curves/abstract/modular.js'
+import type { CHash } from '@noble/hashes/utils.js'
+import type { p256_hasher } from '@noble/curves/nist.js'
+import type { ristretto255_hasher } from '@noble/curves/ed25519.js'
+import type { decaf448_hasher } from '@noble/curves/ed448.js'
 
 import type { HashID } from '../cryptoTypes.js'
 
 export type PrimeField = ReturnType<typeof Field>
 
 export type HashToPointFunc =
-    | typeof p256.hashToCurve
-    | typeof ed25519.hashToRistretto255
-    | typeof ed448.hashToDecaf448
+    | typeof p256_hasher
+    | typeof ristretto255_hasher
+    | typeof decaf448_hasher
 
 export type ScalarHash =
     | { type: 'hash_to_field'; params: { k: number; p: bigint; expand: 'xmd' } }
@@ -79,12 +78,13 @@ export interface Point extends PointOptionals {
 
     multiply(k: bigint): Point
 
-    toRawBytes(compressed: boolean): Uint8Array
+    toBytes(compressed: boolean): Uint8Array
 }
 
 export interface PointConstructor {
     ZERO: Point
     BASE: Point
 
-    fromHex(hex: Hex): Point
+    fromHex(hex: string): Point
+    fromBytes(bytes: Uint8Array): Point
 }

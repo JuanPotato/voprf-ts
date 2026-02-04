@@ -29,7 +29,7 @@ class baseServer extends Oprf {
     private async blindEvaluateWebCrypto(blinded: Elt, key: Uint8Array): Promise<Elt> {
         const crKey = await crypto.subtle.importKey(
             'raw',
-            key,
+            Uint8Array.from(key),
             {
                 name: 'OPRF',
                 namedCurve: this.group.id
@@ -38,7 +38,7 @@ class baseServer extends Oprf {
             ['sign']
         )
         // webcrypto accepts only compressed points.
-        const compressed = blinded.serialize(true)
+        const compressed = new Uint8Array(blinded.serialize(true))
         const evalBytes = new Uint8Array(await crypto.subtle.sign('OPRF', crKey, compressed))
         return this.group.desElt(evalBytes)
     }

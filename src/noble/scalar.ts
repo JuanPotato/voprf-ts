@@ -7,7 +7,7 @@ import {
     expand_message_xmd,
     expand_message_xof,
     hash_to_field
-} from '@noble/curves/abstract/hash-to-curve'
+} from '@noble/curves/abstract/hash-to-curve.js'
 
 import type { Scalar } from '../groupTypes.js'
 import { checkSize, compat, errDeserialization } from '../util.js'

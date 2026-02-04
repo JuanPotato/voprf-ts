@@ -31,7 +31,7 @@ export class ServerImpl extends OprfBaseImpl implements Server {
         this.blindEvaluate = async (req, ...info) => {
             const internal = await wrapped.blindEvaluate(
                 this.codec.decodeEvaluationRequest(req),
-                ...info
+                Uint8Array.from(info)
             )
             return this.codec.encodeEvaluation(internal)
         }

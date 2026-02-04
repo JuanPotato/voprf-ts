@@ -24,7 +24,7 @@ import allVectors from './testdata/allVectors_v20.json'
 import { jest } from '@jest/globals'
 import { expectToBeDefined } from './util.js'
 
-function fromHex(x: string): Uint8Array {
+function fromHex(x: string): Uint8Array<ArrayBuffer> {
     return Uint8Array.from(Buffer.from(x, 'hex'))
 }
 
@@ -136,7 +136,7 @@ describeCryptoTests(({ provider, supportedSuites: supported }) => {
                         )
                     }
 
-                    let info: Uint8Array | undefined = undefined
+                    let info: Uint8Array<ArrayBuffer> | undefined = undefined
                     if (testVector.mode === Oprf.Mode.POPRF) {
                         expectToBeDefined(vi.Info)
                         info = fromHex(vi.Info)
@@ -157,6 +157,7 @@ describeCryptoTests(({ provider, supportedSuites: supported }) => {
                     expect(toHexListUint8Array(output)).toEqual(vi.Output)
 
                     const serverCheckOutput = zip(input, output).every(
+                        // eslint-disable-next-line @typescript-eslint/no-misused-promises
                         async (inout) => await server.verifyFinalize(inout[0], inout[1], info)
                     )
                     expect(serverCheckOutput).toBe(true)

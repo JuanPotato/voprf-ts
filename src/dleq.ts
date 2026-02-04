@@ -85,10 +85,10 @@ function challenge(
     let h2Input = new Uint8Array()
     for (const p of points) {
         const P = p.serialize()
-        h2Input = joinAll([h2Input, ...toU16LenPrefix(P)])
+        h2Input = Uint8Array.from(joinAll([h2Input, ...toU16LenPrefix(P)]))
     }
     const te = new TextEncoder()
-    h2Input = joinAll([h2Input, te.encode(LABELS.Challenge)])
+    h2Input = Uint8Array.from(joinAll([h2Input, te.encode(LABELS.Challenge)]))
     const h2sDST = joinAll([te.encode(LABELS.HashToScalar), params.dst])
     return group.hashToScalar(h2Input, h2sDST)
 }

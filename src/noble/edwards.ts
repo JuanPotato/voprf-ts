@@ -3,14 +3,14 @@
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
 
-import { Field } from '@noble/curves/abstract/modular'
-import type { CHash } from '@noble/hashes/utils'
-import type { CurveFn } from '@noble/curves/abstract/edwards'
+import { Field } from '@noble/curves/abstract/modular.js'
+import type { CHash } from '@noble/hashes/utils.js'
+import type { EdDSA } from '@noble/curves/abstract/edwards.js'
 import type { ElementSpec, GroupParams, ScalarHash } from './types.js'
 import type { HashID } from '../cryptoTypes.js'
 
 export interface MakeEdParamsParams {
-    curve: CurveFn
+    curve: EdDSA
     scalarHash: ScalarHash
     element: ElementSpec
     hashID: HashID
@@ -26,9 +26,9 @@ export function edwardsCurve({
 }: MakeEdParamsParams): GroupParams {
     // Leave bitLen undefined (and not curve.CURVE.nBitLength) as ed448 sets it to
     // 448+8 = 456 internally so scalars will be output in the "wrong" size
-    const scalarField = Field(curve.CURVE.n, undefined, true)
+    const scalarField = Field(curve.Point.CURVE().n, { isLE: true })
     // Ditto
-    const elementField = Field(curve.CURVE.p)
+    const elementField = Field(curve.Point.CURVE().p)
     return {
         isEdwards: true,
 

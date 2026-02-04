@@ -3,7 +3,7 @@
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
 
-import { bytesToNumberBE, bytesToNumberLE } from '@noble/curves/abstract/utils'
+import { bytesToNumberBE, bytesToNumberLE } from '@noble/curves/utils.js'
 
 import {
     type Deserializer,

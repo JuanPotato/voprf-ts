@@ -43,7 +43,10 @@ export class ModeImpl implements Mode {
     }
 
     makeClient(publicKey?: Uint8Array): Client {
-        return new ClientImpl(publicKey, ...this.getBaseArgs())
+        return new ClientImpl(
+            publicKey ? Uint8Array.from(publicKey) : undefined,
+            ...this.getBaseArgs()
+        )
     }
 
     private getBaseArgs() {
