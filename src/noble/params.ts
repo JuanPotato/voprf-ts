@@ -2,14 +2,10 @@
 // Copyright (c) 2021 Cloudflare, Inc.
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
-import * as p256 from '@noble/curves/p256'
-import * as p384 from '@noble/curves/p384'
-import * as p521 from '@noble/curves/p521'
-import * as ed25519 from '@noble/curves/ed25519'
-import * as ed448 from '@noble/curves/ed448'
-import { hashToRistretto255 } from '@noble/curves/ed25519'
-import { hashToDecaf448 } from '@noble/curves/ed448'
-import { sha512 } from '@noble/hashes/sha512'
+import { p256, p256_hasher, p384, p384_hasher, p521, p521_hasher } from '@noble/curves/nist.js'
+import { ed25519, ristretto255, ristretto255_hasher } from '@noble/curves/ed25519.js'
+import { decaf448, decaf448_hasher, ed448 } from '@noble/curves/ed448.js'
+import { sha256, sha384, sha512 } from '@noble/hashes/sha2.js'
 
 import { errBadGroup, GROUP, type GroupID } from '../groupTypes.js'
 import type { GroupParams } from './types.js'
@@ -20,41 +16,44 @@ import { shake256_512 } from './hashes.js'
 
 const GROUPS: Record<GroupID, GroupParams> = {
     [GROUP.P256]: shortCurve({
-        curve: p256.p256,
+        curve: p256,
         hashID: 'SHA-256',
-        elementHash: p256.hashToCurve,
-        securityBits: 128
+        elementHash: p256_hasher,
+        securityBits: 128,
+        hash: sha256
     }),
     [GROUP.P384]: shortCurve({
-        curve: p384.p384,
+        curve: p384,
         hashID: 'SHA-384',
-        elementHash: p384.hashToCurve,
-        securityBits: 192
+        elementHash: p384_hasher,
+        securityBits: 192,
+        hash: sha384
     }),
     [GROUP.P521]: shortCurve({
-        curve: p521.p521,
+        curve: p521,
         hashID: 'SHA-512',
-        elementHash: p521.hashToCurve,
-        securityBits: 256
+        elementHash: p521_hasher,
+        securityBits: 256,
+        hash: sha512
     }),
 
     [GROUP.RISTRETTO255]: edwardsCurve({
-        curve: ed25519.ed25519,
+        curve: ed25519,
         hashID: 'SHA-512',
         scalarHash: { type: 'xmd' },
         element: {
-            hash: hashToRistretto255,
-            Point: ed25519.RistrettoPoint
+            hash: ristretto255_hasher,
+            Point: ristretto255.Point
         },
         hash: sha512
     }),
     [GROUP.DECAF448]: edwardsCurve({
-        curve: ed448.ed448,
+        curve: ed448,
         hashID: 'SHAKE256',
         scalarHash: { type: 'xof', k: 448 },
         element: {
-            hash: hashToDecaf448,
-            Point: ed448.DecafPoint
+            hash: decaf448_hasher,
+            Point: decaf448.Point
         },
         hash: shake256_512
     })

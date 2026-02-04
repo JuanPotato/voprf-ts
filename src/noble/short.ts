@@ -3,27 +3,30 @@
 // Licensed under the BSD-3-Clause license found in the LICENSE file or
 // at https://opensource.org/licenses/BSD-3-Clause
 
-import { Field } from '@noble/curves/abstract/modular'
-import type { CurveFn } from '@noble/curves/abstract/weierstrass'
+import { Field } from '@noble/curves/abstract/modular.js'
+import type { ECDSA } from '@noble/curves/abstract/weierstrass.js'
 import type { GroupParams, HashToPointFunc, PointConstructor } from './types.js'
 import type { HashID } from '../cryptoTypes.js'
+import type { CHash } from '@noble/hashes/utils.js'
 
 export interface MakeShortParamsArgs {
-    curve: CurveFn
+    curve: ECDSA
     hashID: HashID
     elementHash: HashToPointFunc
     securityBits: number
+    hash: CHash
 }
 
 export function shortCurve({
     hashID,
     curve,
     elementHash,
-    securityBits
+    securityBits,
+    hash
 }: MakeShortParamsArgs): GroupParams {
-    const scalarField = Field(curve.CURVE.n)
-    const Point = curve.ProjectivePoint as PointConstructor
-    const elementFieldSize = curve.CURVE.Fp.BYTES
+    const scalarField = Field(curve.Point.CURVE().n)
+    const Point = curve.Point as PointConstructor
+    const elementFieldSize = curve.Point.Fp.BYTES
 
     return {
         isEdwards: false,
@@ -33,7 +36,7 @@ export function shortCurve({
             size: scalarField.BYTES,
             hash: {
                 type: 'hash_to_field',
-                params: { p: curve.CURVE.n, k: securityBits, expand: 'xmd' }
+                params: { p: curve.Point.CURVE().n, k: securityBits, expand: 'xmd' }
             }
         },
 
@@ -48,8 +51,8 @@ export function shortCurve({
 
         hash: {
             id: hashID,
-            fn: curve.CURVE.hash,
-            size: curve.CURVE.hash.outputLen
+            fn: hash,
+            size: hash.outputLen
         }
     }
 }
