@@ -89,8 +89,10 @@ export class EltNb implements Elt {
 
     private static deser(g: GroupNb, bytes: Uint8Array): EltNb {
         const point = g.params.element.Point.fromBytes(bytes)
-        // Commenting this assert out makes serDe ZERO test pass for ed25519/ed448
-        point.assertValidity?.()
+        if (!g.params.element.Point.ZERO.equals(point)) {
+            // This function throws if the point is ZERO
+            point.assertValidity?.()
+        }
         return new EltNb(g, point)
     }
 
