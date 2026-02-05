@@ -11,28 +11,17 @@
     ],
     "license": "BSD-3-Clause",
     "private": false,
-    "main": "./lib/cjs/src/index.js",
-    "module": "./lib/esm/src/index.js",
-    "types": "./lib/esm/src/index.d.ts",
+    "type": "module",
+    "main": "./lib/src/index.js",
+    "module": "./lib/src/index.js",
+    "types": "./lib/src/index.d.ts",
     "exports": {
-        ".": {
-            "default": "./lib/cjs/src/index.js",
-            "require": "./lib/cjs/src/index.js",
-            "import": "./lib/esm/src/index.js"
-        },
-        "./crypto-noble": {
-            "default": "./lib/cjs/src/cryptoNoble.js",
-            "require": "./lib/cjs/src/cryptoNoble.js",
-            "import": "./lib/esm/src/cryptoNoble.js"
-        },
-        "./facade": {
-            "default": "./lib/cjs/src/facade/index.js",
-            "require": "./lib/cjs/src/facade/index.js",
-            "import": "./lib/esm/src/facade/index.js"
-        }
+        ".": "./lib/src/index.js",
+        "./crypto-noble": "./lib/src/cryptoNoble.js",
+        "./facade": "./lib/src/facade/index.js"
     },
     "files": [
-        "lib/**/src/**/!(*.tsbuildinfo)",
+        "lib/src/**/!(*.tsbuildinfo)",
         "webcrypto.md"
     ],
     "keywords": [
@@ -67,19 +56,17 @@
         "typescript-eslint": "8.54.0"
     },
     "scripts": {
-        "prepack": "tsc -b . tsconfig.cjs.json",
-        "prepare": "tsc -b . tsconfig.cjs.json",
-        "build": "tsc -b . tsconfig.cjs.json",
+        "prepack": "tsc -b .",
+        "prepare": "tsc -b .",
+        "build": "tsc -b .",
         "build:others": "tsc -b bench examples",
-        "clean": "tsc -b --clean . test ./tsconfig.cjs.json test/tsconfig.cjs.json bench examples",
-        "test": "npm run test:esm && npm run test:cjs",
-        "test:esm": "npm run test:build && node --experimental-vm-modules node_modules/.bin/jest --ci --selectProjects esm --coverageDirectory coverage/esm",
-        "test:cjs": "npm run test:build && node node_modules/.bin/jest --ci --selectProjects cjs --coverageDirectory coverage/cjs",
-        "test:build": "tsc -b test test/tsconfig.cjs.json",
-        "examples": "tsc -b examples && node --experimental-vm-modules ./lib/esm/examples/index.js",
-        "examples:facade": "tsc -b examples && node --experimental-vm-modules ./lib/esm/examples/facade/index.js",
+        "clean": "tsc -b --clean . test bench examples",
+        "test": "npm run test:build && node --experimental-vm-modules node_modules/.bin/jest --ci --selectProjects test --coverageDirectory coverage",
+        "test:build": "tsc -b test",
+        "examples": "tsc -b examples && node --experimental-vm-modules ./lib/examples/index.js",
+        "examples:facade": "tsc -b examples && node --experimental-vm-modules ./lib/examples/facade/index.js",
         "lint": "eslint .",
-        "bench": "tsc -b bench && node --experimental-vm-modules ./lib/esm/bench/index.js",
+        "bench": "tsc -b bench && node --experimental-vm-modules ./lib/bench/index.js",
         "format": "prettier './(src|test|bench|examples)/**/!(*.d).ts' --write",
         "format:json": "prettier './**/*.json' '!./node_modules/**' '!./package-lock.json' '!./test/testdata/allVectors_v20.json' --write"
     },

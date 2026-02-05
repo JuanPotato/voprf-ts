@@ -17,7 +17,7 @@
         "verbatimModuleSyntax": true,
         "esModuleInterop": true,
         "rootDir": ".",
-        "outDir": "./lib/esm"
+        "outDir": "./lib"
     },
     "files": [],
     "include": [],
